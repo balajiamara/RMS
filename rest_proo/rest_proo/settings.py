@@ -12,13 +12,21 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import environ
+import dj_database_url
 import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-env=environ.Env()
-environ.Env.read_env()
+env = environ.Env()
+env_file_app = Path(__file__).resolve().parent / '.env'
+env_file_base = BASE_DIR / '.env'
+if env_file_app.exists():
+    environ.Env.read_env(str(env_file_app))
+elif env_file_base.exists():
+    environ.Env.read_env(str(env_file_base))
+else:
+    environ.Env.read_env()
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
@@ -28,7 +36,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-hx(%x=nyfo=@16bok%j0+76olr3yjtl)3_ge4zt)o=89h^-%)#'
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False   #True
@@ -101,14 +109,19 @@ DATABASES = {
     #     'ENGINE': 'django.db.backends.sqlite3',
     #     'NAME': BASE_DIR / 'db.sqlite3',
     # }
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': env('DB_NAME'),
-        'USER': env('DB_USER'),
-        'PASSWORD':env('DB_PASSWORD'),
-        'HOST':env('DB_HOST'),
-        'PORT':env('DB_PORT')
-    }
+    # 'default': {
+    #     'ENGINE': 'django.db.backends.mysql',
+    #     'NAME': env('DB_NAME'),
+    #     'USER': env('DB_USER'),
+    #     'PASSWORD':env('DB_PASSWORD'),
+    #     'HOST':env('DB_HOST'),
+    #     'PORT':env('DB_PORT')
+    # }
+    'default': dj_database_url.parse(
+        env('DATABASE_URL'),
+        conn_max_age=600,
+        ssl_require=True
+    )
 }
 
 
