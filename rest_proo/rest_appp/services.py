@@ -1,226 +1,5 @@
-# # from openai import OpenAI
-# # from django.conf import settings
-# # from rest_appp.models import Menuu   # change app name if needed
-
-# # client = OpenAI(api_key=settings.OPENAI_API_KEY)
-
-
-# # def recommend_food_by_mood(mood):
-# #     # 1️⃣ Get menu items that match the mood
-# #     items = Menuu.objects.filter(mood_tags__contains=[mood])
-
-# #     if not items.exists():
-# #         return []
-
-# #     # 2️⃣ Prepare menu for AI
-# #     menu_data = []
-# #     for item in items:
-# #         menu_data.append({
-# #             "DishId": item.DishId,
-# #             "DishName": item.DishName,
-# #             "Category": item.Category,
-# #             "food_tags": item.food_tags,
-# #             "Price": item.Price
-# #         })
-
-# #     # 3️⃣ AI prompt
-# #     prompt = f"""
-# # You are an AI food recommendation assistant.
-
-# # RULES:
-# # - Recommend ONLY from the menu list below
-# # - Do NOT invent items
-# # - Suggest maximum 3 dishes
-# # - Give short reasons
-
-# # User mood: {mood}
-
-# # Menu:
-# # {menu_data}
-# # """
-
-# #     # 4️⃣ Call OpenAI
-# #     response = client.chat.completions.create(
-# #         model="gpt-4o-mini",
-# #         messages=[
-# #             {"role": "user", "content": prompt}
-# #         ]
-# #     )
-
-# #     # 5️⃣ Return AI response text
-# #     return response.choices[0].message.content
-
-
-
-# # from openai import OpenAI
-# # from django.conf import settings
-# # from rest_appp.models import Menuu
-# # import json
-
-# # client = OpenAI(api_key=settings.OPENAI_API_KEY)
-
-
-# # def recommend_food_by_mood(mood):
-# #     # 1️⃣ Get menu items that match the mood
-# #     items = Menuu.objects.filter(mood_tags__contains=[mood])
-
-# #     if not items.exists():
-# #         return []
-
-# #     # 2️⃣ Prepare minimal menu data for AI
-# #     menu_data = []
-# #     for item in items:
-# #         menu_data.append({
-# #             "DishId": item.DishId,
-# #             "DishName": item.DishName,
-# #             "food_tags": item.food_tags,
-# #             "Category": item.Category
-# #         })
-
-# #     # 3️⃣ AI prompt (STRICT JSON OUTPUT)
-# #     prompt = f"""
-# # You are an AI food recommendation assistant.
-
-# # RULES:
-# # - Choose ONLY from the menu list below
-# # - Do NOT invent items
-# # - Return ONLY valid JSON
-# # - Select maximum 3 dishes
-
-# # User mood: {mood}
-
-# # Menu:
-# # {menu_data}
-
-# # Return format:
-# # {{
-# #   "recommended_dish_ids": [1, 2, 3]
-# # }}
-# # """
-
-# #     response = client.chat.completions.create(
-# #         model="gpt-4o-mini",
-# #         messages=[{"role": "user", "content": prompt}]
-# #     )
-
-# #     # 4️⃣ Parse AI response safely
-# #     ai_text = response.choices[0].message.content
-
-# #     try:
-# #         ai_json = json.loads(ai_text)
-# #         return ai_json.get("recommended_dish_ids", [])
-# #     except Exception:
-# #         return []
-
-
-
-# # from openai import OpenAI
-# # from django.conf import settings
-# # from rest_appp.models import Menuu
-# # import json
-
-# # client = OpenAI(api_key=settings.OPENAI_API_KEY)
-
-
-# # def recommend_food_by_mood(mood):
-# #     items = Menuu.objects.filter(mood_tags__contains=[mood])
-
-# #     if not items.exists():
-# #         return []
-
-# #     menu_data = []
-# #     for item in items:
-# #         menu_data.append({
-# #             "DishId": item.DishId,
-# #             "DishName": item.DishName,
-# #             "food_tags": item.food_tags,
-# #             "Category": item.Category
-# #         })
-
-# #     prompt = f"""
-# # You are a food recommendation assistant.
-
-# # Return ONLY valid JSON.
-# # Pick maximum 3 dishes.
-
-# # Format:
-# # [
-# #   {{ "DishId": number, "reason": string }}
-# # ]
-
-# # User mood: {mood}
-
-# # Menu:
-# # {menu_data}
-# # """
-
-# #     response = client.chat.completions.create(
-# #         model="gpt-4o-mini",
-# #         messages=[{"role": "user", "content": prompt}],
-# #         temperature=0.2
-# #     )
-
-# #     try:
-# #         return json.loads(response.choices[0].message.content)
-# #     except Exception:
-# #         return []
-
-
-# # services.py
-# from openai import OpenAI
-# from django.conf import settings
-# from rest_appp.models import Menuu
-
-# client = OpenAI(api_key=settings.OPENAI_API_KEY)
-
-# def recommend_food_by_mood(mood):
-#     mood = mood.strip().lower()
-
-#     # ✅ correct JSON filter
-#     items = Menuu.objects.filter(mood_tags__contains=[mood])
-#     if not items.exists():
-#         print("NO ITEMS FOUND IN DB")
-#         return []
-
-#     menu_data = [
-#         {
-#             "DishId": i.DishId,
-#             "DishName": i.DishName,
-#             "Category": i.Category
-#         }
-#         for i in items
-#     ]
-
-#     prompt = f"""
-# Return ONLY a JSON ARRAY.
-
-# [
-#   {{ "DishId": number, "reason": string }}
-# ]
-
-# Pick maximum 3 dishes.
-
-# Mood: {mood}
-# Menu: {menu_data}
-# """
-
-#     try:
-#         response = client.responses.create(
-#             model="gpt-4.1-mini",
-#             input=prompt,
-#             response_format={"type": "json_array"}
-#         )
-
-#         print("AI OUTPUT:", response.output_parsed)
-#         return response.output_parsed
-
-#     except Exception as e:
-#         print("OPENAI ERROR:", e)
-#         return []
-
-
-
-from openai import OpenAI
+from google import genai
+from google.genai import types
 from django.conf import settings
 from rest_appp.models import Menuu
 import json
@@ -228,7 +7,6 @@ import logging
 import re
 
 logger = logging.getLogger(__name__)
-client = OpenAI(api_key=settings.OPENAI_API_KEY)
 
 
 def _normalize_tag(value):
@@ -261,85 +39,159 @@ def _build_db_fallback(matched_items, mood):
     return results
 
 
-def recommend_food_by_mood(mood):
-    normalized_mood = _normalize_tag(mood)
-    print(f"[RECOMMEND] Requested mood={mood!r} (normalized={normalized_mood!r})")
+def _get_gemini_client():
+    api_key = getattr(settings, "GEMINI_API_KEY", None)
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY is not configured")
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=15000),
+    )
 
-    all_items = list(Menuu.objects.all())
-    print(f"[RECOMMEND] Total menu records retrieved from DB: {len(all_items)}")
 
-    matched_items = []
+def _match_dishes(all_items, requested_moods, requested_food_tags):
+    norm_moods = {_normalize_tag(m) for m in requested_moods if _normalize_tag(m)}
+    norm_foods = {_normalize_tag(f) for f in requested_food_tags if _normalize_tag(f)}
+
+    matched = []
     for item in all_items:
         raw_mood_tags = item.mood_tags if isinstance(item.mood_tags, list) else []
         raw_food_tags = item.food_tags if isinstance(item.food_tags, list) else []
-        print(
-            f"[RECOMMEND] DishId={item.DishId} DishName={item.DishName!r} "
-            f"mood_tags={raw_mood_tags!r} food_tags={raw_food_tags!r}"
-        )
-        normalized_tags = [_normalize_tag(tag) for tag in raw_mood_tags]
-        if normalized_mood in normalized_tags:
-            matched_items.append(item)
+        item_moods = {_normalize_tag(t) for t in raw_mood_tags}
+        item_foods = {_normalize_tag(t) for t in raw_food_tags}
 
-    print(f"[RECOMMEND] Dishes remaining after mood filter: {len(matched_items)}")
-    if not matched_items:
-        print("[RECOMMEND] AI model NOT invoked because 0 dishes matched the mood.")
+        mood_hit = bool(norm_moods and (norm_moods & item_moods))
+        food_hit = bool(norm_foods and (norm_foods & item_foods))
+
+        if mood_hit or (not norm_moods and food_hit):
+            matched.append(item)
+
+    return matched
+
+
+def _validate_ai_results(parsed, valid_ids):
+    valid_results = []
+    seen = set()
+    for entry in parsed:
+        if not isinstance(entry, dict):
+            continue
+        raw_id = entry.get("DishId")
+        try:
+            dish_id = int(raw_id)
+        except (TypeError, ValueError):
+            continue
+        if dish_id not in valid_ids or dish_id in seen:
+            continue
+        reason = str(entry.get("reason", "")).strip()
+        if not reason:
+            continue
+        seen.add(dish_id)
+        valid_results.append({"DishId": dish_id, "reason": reason})
+    return valid_results
+
+
+def recommend_food_by_mood(mood, mood_tags=None, food_tags=None, craving=None):
+    requested_moods = list(mood_tags) if mood_tags else []
+    if not requested_moods and mood:
+        requested_moods = [m.strip() for m in str(mood).split(",") if m.strip()]
+    requested_food_tags = list(food_tags) if food_tags else []
+    craving_text = str(craving).strip() if craving else ""
+
+    normalized_mood = _normalize_tag(mood)
+    logger.info(
+        "[RECOMMEND] mood=%r (normalized=%r) mood_tags=%r food_tags=%r has_craving=%s",
+        mood, normalized_mood, requested_moods, requested_food_tags, bool(craving_text),
+    )
+
+    all_items = list(Menuu.objects.all())
+    print(f"[RECOMMEND] Total menu records retrieved from DB: {len(all_items)}")
+    if not all_items:
+        print("[RECOMMEND] No menu records found in database.")
         return []
 
-    valid_ids = {item.DishId for item in matched_items}
+    matched_items = _match_dishes(all_items, requested_moods, requested_food_tags)
+    print(f"[RECOMMEND] Dishes matching database tag filter: {len(matched_items)}")
+
+    # Candidate pool for Gemini: all real DB menu records so it can also honor craving/ingredients
+    valid_ids = {item.DishId for item in all_items}
     menu_data = [
         {
             "DishId": i.DishId,
             "DishName": i.DishName,
             "Category": i.Category,
+            "DishType": i.DishType,
+            "Price": i.Price,
+            "Ingredients": i.Ingredients,
             "mood_tags": i.mood_tags if isinstance(i.mood_tags, list) else [],
             "food_tags": i.food_tags if isinstance(i.food_tags, list) else [],
         }
-        for i in matched_items
+        for i in all_items
     ]
 
-    prompt = f"""
-Return ONLY a valid JSON ARRAY.
-No explanation outside JSON. No extra text.
+    preferences = {
+        "mood": mood,
+        "mood_tags": requested_moods,
+        "food_tags": requested_food_tags,
+        "craving": craving_text,
+    }
 
-For EACH dish in the Menu, generate a short friendly reason
-explaining why it matches the given mood.
+    prompt = f"""You are Chef AI, a warm and persuasive restaurant recommendation assistant.
 
-Format:
+STRICT RULES:
+- Recommend ONLY dishes from the Menu JSON below.
+- NEVER invent dishes, DishIds, prices, or ingredients.
+- Prioritize dishes whose mood_tags, food_tags, ingredients, or category match the Customer Preferences.
+- Pick up to 3 best-matching dishes.
+- For each selected dish, write a concise, personalized, appetizing explanation (1-2 sentences) referencing its real ingredients, flavors, or tags and why it fits the customer's preferences.
+- Return ONLY a valid JSON array with no markdown or extra text.
+
+Required output format:
 [
   {{ "DishId": number, "reason": string }}
 ]
 
-Mood: {mood}
+Customer Preferences:
+{json.dumps(preferences, ensure_ascii=False)}
 
 Menu:
-{json.dumps(menu_data)}
+{json.dumps(menu_data, ensure_ascii=False)}
 """
 
+    model_name = getattr(settings, "GEMINI_MODEL", "gemini-3.5-flash-lite")
+
     try:
-        print(f"[RECOMMEND] Invoking AI model 'gpt-4o-mini' for {len(matched_items)} matched dish(es).")
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[{"role": "user", "content": prompt}],
-            temperature=0.2,
+        print(f"[RECOMMEND] Invoking Gemini model {model_name!r} with {len(all_items)} real DB dish(es).")
+        client = _get_gemini_client()
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.4,
+            ),
         )
 
-        raw = response.choices[0].message.content
-        print("[RECOMMEND] AI raw output:", raw)
+        raw = getattr(response, "text", None) or ""
+        print("[RECOMMEND] Gemini raw output received (length=%d)" % len(raw))
 
         parsed = _extract_json_array(raw)
-        valid_results = [
-            {"DishId": entry["DishId"], "reason": str(entry.get("reason", ""))}
-            for entry in parsed
-            if isinstance(entry, dict) and entry.get("DishId") in valid_ids
-        ]
+        valid_results = _validate_ai_results(parsed, valid_ids)
         if valid_results:
+            print(f"[RECOMMEND] Gemini returned {len(valid_results)} validated recommendation(s).")
             return valid_results
 
-        print("[RECOMMEND] AI returned no valid DishIds matching DB results; falling back to matched DB dishes.")
+        print("[RECOMMEND] Gemini returned no valid DishIds; executing database fallback.")
         return _build_db_fallback(matched_items, mood)
 
     except Exception as e:
-        print(f"[RECOMMEND] OPENAI ERROR ({type(e).__name__}): {e}")
-        logger.exception("OpenAI recommendation call failed for mood=%r", mood)
-        # Do not silently drop real matched dishes from Supabase when AI is unavailable
+        # Log error safely without exposing API keys or request secrets
+        safe_msg = str(e)
+        api_key = getattr(settings, "GEMINI_API_KEY", None)
+        if api_key:
+            safe_msg = safe_msg.replace(api_key, "[REDACTED]")
+        print(f"[RECOMMEND] GEMINI ERROR ({type(e).__name__}): {safe_msg}")
+        logger.warning(
+            "Gemini recommendation failed (%s); falling back to database matching.",
+            type(e).__name__,
+        )
         return _build_db_fallback(matched_items, mood)

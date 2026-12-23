@@ -1159,31 +1159,62 @@ def recommend_food(request):
     if request.method != "POST":
         return JsonResponse({"error": "POST only"}, status=405)
 
-    mood = request.POST.get("mood")
-    if not mood:
+    mood = (request.POST.get("mood") or "").strip()
+    craving = (request.POST.get("craving") or "").strip()
+
+    mood_tags = []
+    food_tags = []
+    raw_mood_tags = request.POST.get("mood_tags")
+    raw_food_tags = request.POST.get("food_tags")
+
+    if raw_mood_tags:
+        try:
+            parsed = json.loads(raw_mood_tags)
+            if isinstance(parsed, list):
+                mood_tags = [str(t).strip() for t in parsed if str(t).strip()]
+        except (TypeError, ValueError):
+            pass
+
+    if raw_food_tags:
+        try:
+            parsed = json.loads(raw_food_tags)
+            if isinstance(parsed, list):
+                food_tags = [str(t).strip() for t in parsed if str(t).strip()]
+        except (TypeError, ValueError):
+            pass
+
+    if not mood and not mood_tags and not food_tags and not craving:
         return JsonResponse({"error": "Mood required"}, status=400)
 
-    ai_results = recommend_food_by_mood(mood)
+    if not mood:
+        mood = ", ".join(mood_tags) or craving or ", ".join(food_tags)
+
+    ai_results = recommend_food_by_mood(
+        mood,
+        mood_tags=mood_tags,
+        food_tags=food_tags,
+        craving=craving,
+    )
 
     if not ai_results:
         return JsonResponse({"mood": mood, "items": []})
 
     dish_ids = [x["DishId"] for x in ai_results]
-
-    dishes = Menuu.objects.filter(DishId__in=dish_ids)
+    dishes_by_id = {d.DishId: d for d in Menuu.objects.filter(DishId__in=dish_ids)}
 
     response_data = []
-    for dish in dishes:
-        reason = next(
-            (x["reason"] for x in ai_results if x["DishId"] == dish.DishId),
-            ""
-        )
+    for entry in ai_results:
+        dish = dishes_by_id.get(entry["DishId"])
+        if not dish:
+            continue
         response_data.append({
             "DishId": dish.DishId,
             "DishName": dish.DishName,
             "Price": dish.Price,
             "Image": dish.Image,
-            "reason": reason
+            "food_tags": dish.food_tags if isinstance(dish.food_tags, list) else [],
+            "mood_tags": dish.mood_tags if isinstance(dish.mood_tags, list) else [],
+            "reason": entry.get("reason", ""),
         })
 
     return JsonResponse({
