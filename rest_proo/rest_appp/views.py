@@ -179,6 +179,26 @@ def add_dish(req):
 
 
 
+def _parse_tags_field(raw_value, field_name):
+    if isinstance(raw_value, list):
+        parsed = raw_value
+    elif isinstance(raw_value, str):
+        stripped = raw_value.strip()
+        if not stripped:
+            return []
+        try:
+            parsed = json.loads(stripped)
+        except json.JSONDecodeError:
+            raise ValueError(f'{field_name} must be a valid JSON array')
+    else:
+        raise ValueError(f'{field_name} must be a JSON array')
+
+    if not isinstance(parsed, list):
+        raise ValueError(f'{field_name} must be a JSON array')
+
+    return [str(tag).strip() for tag in parsed if str(tag).strip()]
+
+
 @csrf_exempt
 @admin_required
 def update_dish(req, id):
@@ -219,6 +239,18 @@ def update_dish(req, id):
     if dish_type:
         menu.DishType = dish_type
 
+    if 'food_tags' in data:
+        try:
+            menu.food_tags = _parse_tags_field(data.get('food_tags'), 'food_tags')
+        except ValueError as e:
+            return JsonResponse({'Error': str(e)}, status=400)
+
+    if 'mood_tags' in data:
+        try:
+            menu.mood_tags = _parse_tags_field(data.get('mood_tags'), 'mood_tags')
+        except ValueError as e:
+            return JsonResponse({'Error': str(e)}, status=400)
+
     # Handle image if provided
     if pic:
         # Validate size
@@ -233,9 +265,15 @@ def update_dish(req, id):
         upload_result = cloudinary.uploader.upload(pic)
         menu.Image = upload_result.get('secure_url')
 
-    # Save updated dish
+    # Save updated dish and re-fetch from DB to verify persisted values
     menu.save()
-    return JsonResponse({'Message': 'Menu successfully updated'})
+    saved_menu = Menuu.objects.get(DishId=menu.DishId)
+    return JsonResponse({
+        'Message': 'Menu successfully updated',
+        'DishId': saved_menu.DishId,
+        'food_tags': saved_menu.food_tags,
+        'mood_tags': saved_menu.mood_tags,
+    })
    
 
 
